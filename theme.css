@@ -1,0 +1,15 @@
+/* Style « Affiche de quartier » : polices et couleurs communes au site et à la carte.
+   Aplats francs, filets noirs épais, angles droits, titres étroits en capitales. */
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;
+  --orange:#ff4326;--jaune:#ffd21f;--rose:#ffc9dc;--bleu:#2446ff;--noir:#111;--blanc:#fff;
+  --filet:4px solid var(--noir);
+  /* fond de carte */
+  --land:var(--rose);--out:#ff9fc0;--road:#fff;--main:#fff;--water:var(--bleu);--park:var(--jaune);--blue:var(--noir)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--blanc);color:var(--noir);font-family:Archivo,"Arial Narrow",Arial,sans-serif}
+.gros,h1,h2,h3{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.015em;word-spacing:.07em;line-height:.94;margin:0}
+a{color:inherit}svg{flex:none;display:block}
+:focus-visible{outline:4px solid var(--bleu);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:6px 20px;background:var(--noir);color:#fff;font-weight:800;font-size:18px;line-height:1.15;text-decoration:none;text-align:center}
+.bt.s{background:none;color:var(--noir);box-shadow:inset 0 0 0 4px var(--noir)}

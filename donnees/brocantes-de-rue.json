@@ -1,0 +1,383 @@
+[
+{
+"i": "b0",
+"t": "Brocante place et passage des Petits-Pères, rue Notre-Dame-des-Victoires",
+"l": "Brocante et vide-greniers de rue. Organisation : Association Galerie Vivienne. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.86826,
+"x": 2.34179,
+"n": "Place et passage des Petits-Pères, rue Notre-Dame-des-Victoires",
+"a": "75002 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"261226"
+]
+},
+"u": ""
+},
+{
+"i": "b1",
+"t": "Brocante place Baudoyer et rue de Rivoli",
+"l": "Brocante et vide-greniers de rue. Organisation : RZ Organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.85676,
+"x": 2.35472,
+"n": "Place Baudoyer et rue de Rivoli",
+"a": "75004 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"261227"
+]
+},
+"u": ""
+},
+{
+"i": "b2",
+"t": "Brocante boulevard de Bonne-Nouvelle",
+"l": "Brocante et vide-greniers de rue. Organisation : RZ Organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.87015,
+"x": 2.3505,
+"n": "Boulevard de Bonne-Nouvelle",
+"a": "75010 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270102"
+]
+},
+"u": ""
+},
+{
+"i": "b3",
+"t": "Brocante place Maubert",
+"l": "Brocante et vide-greniers de rue. Organisation : Société parisienne d'animation et de manifestation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.85028,
+"x": 2.34852,
+"n": "Place Maubert",
+"a": "75005 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270103"
+]
+},
+"u": ""
+},
+{
+"i": "b4",
+"t": "Brocante rue des Fossés-Saint-Bernard, rue et place Jussieu",
+"l": "Brocante et vide-greniers de rue. Organisation : Association Concept 5. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.84729,
+"x": 2.35341,
+"n": "Rue des Fossés-Saint-Bernard, rue et place Jussieu",
+"a": "75005 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270103"
+]
+},
+"u": ""
+},
+{
+"i": "b5",
+"t": "Brocante cours de Vincennes",
+"l": "Brocante et vide-greniers de rue. Organisation : RZ Organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.84751,
+"x": 2.40516,
+"n": "Cours de Vincennes",
+"a": "75012 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270103"
+]
+},
+"u": ""
+},
+{
+"i": "b6",
+"t": "Brocante avenue du Maine et place Gilbert-Perroy",
+"l": "Brocante et vide-greniers de rue. Organisation : OVHL Organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.83678,
+"x": 2.32326,
+"n": "Avenue du Maine et place Gilbert-Perroy",
+"a": "75014 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270109"
+]
+},
+"u": ""
+},
+{
+"i": "b7",
+"t": "Brocante avenue Ledru-Rollin",
+"l": "Brocante et vide-greniers de rue. Organisation : RZ Organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.8483,
+"x": 2.37185,
+"n": "Avenue Ledru-Rollin",
+"a": "75012 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270109"
+]
+},
+"u": ""
+},
+{
+"i": "b8",
+"t": "Brocante avenue de Versailles",
+"l": "Brocante et vide-greniers de rue. Organisation : Société parisienne d'animation et de manifestation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.84301,
+"x": 2.26926,
+"n": "Avenue de Versailles",
+"a": "75016 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270109"
+]
+},
+"u": ""
+},
+{
+"i": "b9",
+"t": "Brocante rue de la Chaussée-d'Antin",
+"l": "Brocante et vide-greniers de rue. Organisation : RZ Organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.87369,
+"x": 2.33297,
+"n": "Rue de la Chaussée-d'Antin",
+"a": "75009 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270110"
+]
+},
+"u": ""
+},
+{
+"i": "b10",
+"t": "Brocante boulevard de Port-Royal et avenue de l'Observatoire",
+"l": "Brocante et vide-greniers de rue. Organisation : BROC organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.83961,
+"x": 2.33674,
+"n": "Boulevard de Port-Royal et avenue de l'Observatoire",
+"a": "75014 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270110"
+]
+},
+"u": ""
+},
+{
+"i": "b11",
+"t": "Brocante boulevards Saint-Michel et Saint-Germain",
+"l": "Brocante et vide-greniers de rue. Organisation : Clap Evènement. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.8514,
+"x": 2.34317,
+"n": "Boulevards Saint-Michel et Saint-Germain",
+"a": "75005 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270116"
+]
+},
+"u": ""
+},
+{
+"i": "b12",
+"t": "Brocante avenue des Gobelins et rue de Bazeilles",
+"l": "Brocante et vide-greniers de rue. Organisation : Société parisienne d'animation et de manifestation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.83866,
+"x": 2.35049,
+"n": "Avenue des Gobelins et rue de Bazeilles",
+"a": "75005 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270116"
+]
+},
+"u": ""
+},
+{
+"i": "b13",
+"t": "Brocante boulevard de Vaugirard et place Raoul-Dautry",
+"l": "Brocante et vide-greniers de rue. Organisation : OVHL Organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.84138,
+"x": 2.31768,
+"n": "Boulevard de Vaugirard et place Raoul-Dautry",
+"a": "75015 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270116"
+]
+},
+"u": ""
+},
+{
+"i": "b14",
+"t": "Brocante boulevard de Clichy",
+"l": "Brocante et vide-greniers de rue. Organisation : RZ Organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.88306,
+"x": 2.33553,
+"n": "Boulevard de Clichy",
+"a": "75009 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270117"
+]
+},
+"u": ""
+},
+{
+"i": "b15",
+"t": "Brocante rue de l'Hôtel-de-Ville",
+"l": "Brocante et vide-greniers de rue. Organisation : Société parisienne d'animation et de manifestation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.85405,
+"x": 2.35665,
+"n": "Rue de l'Hôtel-de-Ville",
+"a": "75004 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270123",
+"270124"
+]
+},
+"u": ""
+},
+{
+"i": "b16",
+"t": "Brocante boulevard de la Villette",
+"l": "Brocante et vide-greniers de rue. Organisation : Société parisienne d'animation et de manifestation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.87847,
+"x": 2.37051,
+"n": "Boulevard de la Villette",
+"a": "75010 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270124"
+]
+},
+"u": ""
+},
+{
+"i": "b17",
+"t": "Brocante rue Rambuteau, côté Canopée",
+"l": "Brocante et vide-greniers de rue. Organisation : RZ Organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.86261,
+"x": 2.34742,
+"n": "Rue Rambuteau, côté Canopée",
+"a": "75001 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270130"
+]
+},
+"u": ""
+},
+{
+"i": "b18",
+"t": "Brocante boulevard du Montparnasse et boulevard Raspail",
+"l": "Brocante et vide-greniers de rue. Organisation : OVHL Organisation. Horaires non indiqués par la Ville.",
+"c": "broc",
+"y": 48.84195,
+"x": 2.32948,
+"n": "Boulevard du Montparnasse et boulevard Raspail",
+"a": "75014 Paris",
+"p": 0,
+"d": "",
+"r": 0,
+"k": 0,
+"h": {
+"": [
+"270130"
+]
+},
+"u": ""
+}
+]
