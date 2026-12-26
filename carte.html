@@ -63,19 +63,21 @@ dialog{border:0;padding:0;width:min(520px,100%);max-width:100%;height:100%;max-h
 <script src="commun.js"></script>
 <script>
 {
+const V={"nom":"Paris","tout":"Tout Paris","dans":"dans Paris","donnees":"donnees/","memoire":"ici","langue":false,"base":[2.2,48.8],"kx":73200,"zone":[48.8,48.92,2.21,2.48],"limites":[[48.79,2.18],[48.925,2.51]],"cadre":[[48.818,2.26],[48.9,2.41]],"fichiers":["evenements-ville-de-paris.json","brocantes-de-rue.json"],"fiche":"https://www.paris.fr/evenements/","autre":"https://www.paris.fr/pages/brocantes-et-vide-greniers-chiner-a-paris-18730","credit":"Que faire à Paris, Ville de Paris (ODbL)","creditAutre":"dates annoncées sur paris.fr, saisies à la main ; emplacement approximatif","departs":[["Place de la République",48.8674,2.3636],["Bastille",48.8532,2.3692],["Châtelet",48.8583,2.347],["Montmartre, place des Abbesses",48.8844,2.3385],["Belleville",48.872,2.3768],["Nation",48.8484,2.3959],["Saint-Germain-des-Prés",48.8539,2.3336],["Montparnasse",48.8421,2.3219],["Place d'Italie",48.8313,2.3556],["Trocadéro",48.8629,2.2874]]};KX=V.kx;
 const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('adm-'+k));localStorage.setItem('adm-'+k,JSON.stringify(v))}catch{return null}};
 const FIN='270131',DEBUT='261226';let E=[],G=null,jour,sel=null,groupe=null,choix=false;
-let ici=mem('ici')||{n:'Place de la République',y:48.8674,x:2.3636};
+let ici=mem(V.memoire)||{n:V.departs[0][0],y:V.departs[0][1],x:V.departs[0][2]};
 const F={d:2000,c:new Set(),free:false,kid:false,nores:false};
 const loin=e=>metres(e,ici);
 function garde(){return E.map(e=>{if(F.c.size&&!F.c.has(e.c)||F.free&&e.p!==0||F.kid&&!e.k||F.nores&&e.r!==0)return;const m=loin(e);if(m>F.d)return;const s=etat(e,jour);return s&&{e,m,s}}).filter(Boolean).sort((a,b)=>a.s.g-b.s.g||(a.s.g?a.s.o-b.s.o||a.m-b.m:a.m-b.m))}
-const ligne=({e,m,s})=>`<button class="ev${s.g?'':' n'}" data-i="${esc(e.i)}"><span class="ic">${ico(e.c)}</span><span><h3>${esc(e.t)}</h3><p><b>${esc(s.s)}</b> · ${prix(e)}${e.r===2?' · Sur réservation':''}</p><p>${esc(e.n)}</p></span><span class="pied">${dist(m)}</span></button>`;
+const langue=e=>V.langue&&e.v?` · ${{nl:'En néerlandais',en:'En anglais'}[e.v]||'Autre langue'}`:'';
+const ligne=({e,m,s})=>`<button class="ev${s.g?'':' n'}" data-i="${esc(e.i)}"><span class="ic">${ico(e.c)}</span><span><h3>${esc(e.t)}</h3><p><b>${esc(s.s)}</b> · ${prix(e)}${e.r===2?' · Sur réservation':''}${langue(e)}</p><p>${esc(e.n)}</p></span><span class="pied">${dist(m)}</span></button>`;
 let R=[],max=40;
 function liste(){
   const auj=jour===paris().j,L=groupe?R.filter(r=>groupe.has(r.e.i)):R,now=L.filter(r=>!r.s.g),ap=L.filter(r=>r.s.g);
   $('titre').textContent=groupe?`${L.length} sorties au même endroit`:`${L.length||'Aucune'} sortie${L.length>1?'s':''} ${auj?"aujourd'hui":long(jour)}`;
   let h=groupe?'<button class="ret" id="tout">Revenir à toutes les sorties</button>':'';
-  if(!L.length)h+=`<div class="vide"><p>Rien ne correspond ${F.d<TOUT?`à moins de ${dist(F.d)}`:'dans Paris'} pour ce jour.</p><button class="bt" id="elargir">${F.d<TOUT?'Chercher dans tout Paris':'Retirer les filtres'}</button></div>`;
+  if(!L.length)h+=`<div class="vide"><p>Rien ne correspond ${F.d<TOUT?`à moins de ${dist(F.d)}`:V.dans} pour ce jour.</p><button class="bt" id="elargir">${F.d<TOUT?'Chercher dans '+V.tout.replace('Tout','tout'):'Retirer les filtres'}</button></div>`;
   const n1=now.slice(0,max),n2=ap.slice(0,Math.max(0,max-n1.length)+(now.length?15:0));
   if(now.length)h+=`<h2 class="n"><i></i>Ouvert en ce moment</h2>`+n1.map(ligne).join('');
   if(ap.length)h+=(auj?`<h2><i></i>Plus tard aujourd'hui</h2>`:'')+n2.map(ligne).join('');
@@ -85,16 +87,16 @@ function maj(){R=garde();if(!sel)liste();epingles()}
 function boutons(){
   const t=paris().j;let d=t>FIN?plus(FIN,-6):t<DEBUT?DEBUT:t;if(!jour||jour<d)jour=d;const J=[];for(let i=0;i<14&&d<=FIN;i++,d=plus(d,1))J.push(d);
   const y=$('jours').scrollLeft;if(!J.includes(jour))J.push(jour);$('jours').innerHTML=J.map(j=>`<button data-j="${j}" aria-pressed="${j===jour}">${j===t?"Aujourd'hui":j===plus(t,1)?'Demain':dit(j,{weekday:'short',day:'numeric'})}</button>`).join('');$('jours').scrollLeft=y;
-  $('dist').innerHTML=[[500,'500 m'],[1000,'1 km'],[2000,'2 km'],[TOUT,'Tout Paris']].map(([v,l])=>`<button data-d="${v}" aria-pressed="${F.d===v}">${l}</button>`).join('');
+  $('dist').innerHTML=[[500,'500 m'],[1000,'1 km'],[2000,'2 km'],[TOUT,V.tout]].map(([v,l])=>`<button data-d="${v}" aria-pressed="${F.d===v}">${l}</button>`).join('');
   const x=$('filtres').scrollLeft;$('filtres').innerHTML=[['free','Gratuit'],['nores','Sans réservation'],['kid','Avec enfants']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${F[k]}">${l}</button>`).join('')+Object.keys(CAT).map(c=>`<button data-c="${c}" aria-pressed="${F.c.has(c)}">${ico(c,18)}${CAT[c][0]}</button>`).join('');$('filtres').scrollLeft=x;
   $('nom').textContent=ici.n}
 
 // Carte
-const map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[48.79,2.18],[48.925,2.51]],maxBoundsViscosity:.8,zoomSnap:.5}).setView([ici.y,ici.x],14);
+const map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:V.limites,maxBoundsViscosity:.8,zoomSnap:.5}).setView([ici.y,ici.x],14);
 map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture');
 if(matchMedia('(min-width:760px)').matches)L.control.zoom({position:'topright',zoomInTitle:'Agrandir',zoomOutTitle:'Réduire'}).addTo(map);
 const cr=(n,z)=>{const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none';return L.canvas({pane:n,padding:.3})},r1=cr('fond',201),r2=cr('petites',202),r3=cr('grandes',203),lab=L.layerGroup().addTo(map),pins=L.layerGroup().addTo(map);map.createPane('noms').style.zIndex=450;
-const dec=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([48.8+a[i+1]/1e5,2.2+a[i]/1e5]);return o};
+const dec=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([V.base[1]+a[i+1]/1e5,V.base[0]+a[i]/1e5]);return o};
 const probe=document.createElement('i');document.body.append(probe);const coul=v=>{probe.style.color=`var(--${v})`;return getComputedStyle(probe).color};
 const fonds=[];const ep=(b)=>{const z=map.getZoom();return z>=17?b*2.6:z>=16?b*1.8:z>=15?b*1.2:z>=14?b*.8:b*.55};
 let petites,cercle;
@@ -117,9 +119,9 @@ function epingles(){pins.clearLayers();const T=[],vu=sel&&!R.some(r=>r.e===sel.e
     if(choix)return depart(f.e.y,f.e.x);if(n===1)return ouvre(f.e.i);
     const b=L.latLngBounds(g.r.map(r=>[r.e.y,r.e.x]));if(map.getZoom()>=17.5||b.getNorthEast().distanceTo(b.getSouthWest())<25){ferme(true);groupe=new Set(g.r.map(r=>r.e.i));$('app').className=innerWidth<760?'liste':'';taille();liste();$('panneau').scrollTop=0}else map.fitBounds(b,{padding:[50,50],maxZoom:18})}).addTo(pins)}}
 function cadre(){moi.setLatLng([ici.y,ici.x]);cercle.setLatLng([ici.y,ici.x]);if(!$('map').offsetHeight)return; // carte masquée derrière la liste : recadrée à son retour
-  map.stop();map.invalidateSize({pan:false});const r=F.d;if(F.d<TOUT){cercle.setRadius(r).addTo(map);map.fitBounds(L.latLng(ici.y,ici.x).toBounds(r*1.7),{animate:false})}else{cercle.remove();map.fitBounds([[48.818,2.26],[48.9,2.41]],{animate:false})}}
+  map.stop();map.invalidateSize({pan:false});const r=F.d;if(F.d<TOUT){cercle.setRadius(r).addTo(map);map.fitBounds(L.latLng(ici.y,ici.x).toBounds(r*1.7),{animate:false})}else{cercle.remove();map.fitBounds(V.cadre,{animate:false})}}
 function depart(y,x,n,temp){avis('');if(!n){n='Point choisi sur la carte';let d=1e9;if(G)for(const r of G.rues){const e=Math.hypot(r[2]-y,(r[1]-x)*.66);if(e<d){d=e;if(e<.0025)n=r[0]}}}
-  ici={n,y,x};if(!temp)mem('ici',ici);viser(false);ferme(true);groupe=null;boutons();cadre();maj();$('panneau').scrollTop=0}
+  ici={n,y,x};if(!temp)mem(V.memoire,ici);viser(false);ferme(true);groupe=null;boutons();cadre();maj();$('panneau').scrollTop=0}
 function viser(v){choix=v;$('consigne').hidden=!v}
 map.on('zoomend',()=>{fond();epingles()}).on('moveend',noms).on('click',e=>choix&&depart(e.latlng.lat,e.latlng.lng));
 moi.on('dragend',()=>{const p=moi.getLatLng();depart(p.lat,p.lng)});
@@ -131,20 +133,20 @@ function avis(t){$('avis').textContent=t;$('avis').hidden=!t}
 let haut=0,avant=''; // d'où l'on vient, pour y revenir après une fiche
 
 function ouvre(i){const e=E.find(e=>e.i===i),s=etat(e,jour);if(!s)return;if(!sel){haut=$('panneau').scrollTop;avant=$('app').className}sel={e,s,m:loin(e)};
-  const D=Object.values(e.h).flat().sort().filter(d=>d>jour),q=e.u?'https://www.paris.fr/evenements/'+encodeURIComponent(e.u):'https://www.paris.fr/pages/brocantes-et-vide-greniers-chiner-a-paris-18730',t=paris().j;
+  const D=Object.values(e.h).flat().sort().filter(d=>d>jour),q=e.u?(/^https?:/.test(e.u)?e.u:V.fiche+encodeURIComponent(e.u)):V.autre,t=paris().j;
   $('fiche').innerHTML=`<button class="ret" id="retour">‹ Retour à la liste</button><h1>${esc(e.t)}</h1><p>${esc(e.l)}</p><div class="act"><a class="bt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+e.y},${+e.x}&travelmode=walking">Y aller</a><a class="bt s" target="_blank" rel="noopener" href="${esc(q)}">${e.u?'Voir la fiche officielle':'Voir la source'}</a></div>
   <dl><div><dt>Quand</dt><dd class="${s.g?'':'n'}">${jour===t?"Aujourd'hui":esc(long(jour)[0].toUpperCase()+long(jour).slice(1))}, ${esc(s.h[0].toLowerCase()+s.h.slice(1))}</dd></div>
   ${D.length?`<div><dt>Ensuite</dt><dd>${D.length>5?`${D.length} autres dates jusqu'au ${dit(D.at(-1),{day:'numeric',month:'long'})}${D.at(-1)>=plus(FIN,-1)?' au moins':''}`:D.map(d=>dit(d,{weekday:'short',day:'numeric',month:'short'})).map(esc).join(', ')}</dd></div>`:''}
   <div><dt>Où</dt><dd>${esc(e.n)}<br><span style="font-weight:400">${esc(e.a)}</span></dd></div><div><dt>Distance</dt><dd>${dist(sel.m)} en ligne droite</dd></div>
-  <div><dt>Prix</dt><dd>${prix(e)}${e.d?`<br><span style="font-weight:400">${esc(e.d)}</span>`:''}</dd></div>${e.r>=0?`<div><dt>Réserver</dt><dd>${['Pas nécessaire','Conseillé','Obligatoire'][e.r]}</dd></div>`:''}</dl>
-  <p class="src">Source : ${e.u?'Que faire à Paris, Ville de Paris (ODbL)':'dates annoncées sur paris.fr, saisies à la main ; emplacement approximatif'}. Relevé le 26 décembre 2026.</p>`;
+  <div><dt>Prix</dt><dd>${prix(e)}${e.d?`<br><span style="font-weight:400">${esc(e.d)}</span>`:''}</dd></div>${langue(e)?`<div><dt>Langue</dt><dd>${langue(e).slice(3)}</dd></div>`:''}${e.r>=0?`<div><dt>Réserver</dt><dd>${['Pas nécessaire','Conseillé','Obligatoire'][e.r]}</dd></div>`:''}</dl>
+  <p class="src">Source : ${/^[bm]/.test(e.i)?V.creditAutre:V.credit}. Relevé le 26 décembre 2026.</p>`;
   $('vue').hidden=true;$('fiche').hidden=false;$('app').className='fiche';taille();$('panneau').scrollTop=0;map.invalidateSize();map.setView([e.y,e.x],Math.max(15.5,map.getZoom()),{animate:false});epingles()}
 function ferme(muet){if(!sel)return;sel=null;$('vue').hidden=false;$('fiche').hidden=true;$('app').className=avant;taille();liste();$('panneau').scrollTop=haut;if(!muet){map.invalidateSize();cadre();epingles()}}
 function taille(){$('taille').textContent=$('app').classList.contains('liste')?'Carte':'Liste';$('taille').hidden=$('app').classList.contains('fiche')}
 
 // Point de départ
 const plat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-’']/g,' ');let lieux=[];
-const PRES=[['Place de la République',48.8674,2.3636],['Bastille',48.8532,2.3692],['Châtelet',48.8583,2.3470],['Montmartre, place des Abbesses',48.8844,2.3385],['Belleville',48.8720,2.3768],['Nation',48.8484,2.3959],['Saint-Germain-des-Prés',48.8539,2.3336],['Montparnasse',48.8421,2.3219],["Place d'Italie",48.8313,2.3556],['Trocadéro',48.8629,2.2874]];
+const PRES=V.departs;
 function cherche(){const q=plat($('q').value.trim());const r=q.length<2?PRES:lieux.filter(l=>l[3].includes(q)).sort((a,b)=>b[3].startsWith(q)-a[3].startsWith(q)||a[0].length-b[0].length).slice(0,20);
   $('res').innerHTML=(q.length<2?'<button data-carte="1">Choisir sur la carte</button>':'')+(r.map(l=>`<button data-y="${+l[1]}" data-x="${+l[2]}">${esc(l[0])}</button>`).join('')||"<p>Aucun lieu trouvé. Essaie sans le numéro de rue.</p>")}
 $('plaque').addEventListener('click',()=>{$('q').value='';cherche();$('lieu').showModal()});$('ferme').addEventListener('click',()=>$('lieu').close());$('q').addEventListener('input',cherche);
@@ -152,7 +154,7 @@ $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 // Position du téléphone : utilisée sur place, ni envoyée ni enregistrée
 function localise(){if(!navigator.geolocation)return avis('Ce navigateur ne donne pas la position. Choisis ton point de départ dans le bandeau bleu.');
   $('loc').setAttribute('aria-busy','true');avis('Recherche de ta position…');const fin=()=>$('loc').removeAttribute('aria-busy');
-  navigator.geolocation.getCurrentPosition(p=>{fin();const{latitude:y,longitude:x,accuracy:a}=p.coords;if(y<48.8||y>48.92||x<2.21||x>2.48)return avis("Tu es hors de la zone d'essai, limitée à Paris. Choisis un point de départ dans le bandeau bleu.");depart(y,x,'Ma position',true);if(a>500)avis('Position approximative. Touche le bandeau bleu pour la préciser.')},
+  navigator.geolocation.getCurrentPosition(p=>{fin();const{latitude:y,longitude:x,accuracy:a}=p.coords;if(y<V.zone[0]||y>V.zone[1]||x<V.zone[2]||x>V.zone[3])return avis("Tu es hors de la zone d'essai, limitée à Paris. Choisis un point de départ dans le bandeau bleu.");depart(y,x,'Ma position',true);if(a>500)avis('Position approximative. Touche le bandeau bleu pour la préciser.')},
     e=>{fin();avis(e.code===1?"La localisation est refusée. Autorise-la dans les réglages du navigateur, ou choisis ton point de départ dans le bandeau bleu.":"Position introuvable pour l'instant. Réessaie, ou choisis ton point de départ dans le bandeau bleu.")},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
 $('loc').addEventListener('click',localise);
 $('annule').addEventListener('click',()=>viser(false));
@@ -166,14 +168,14 @@ $('panneau').addEventListener('click',e=>{const b=e.target.closest('button');if(
 const lis=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()});
 // Arrivée depuis la page d'accueil : carte.html#de=lat,lon,nom&c=broc&j=270103&e=b3&moi=1
 const Q=new URLSearchParams(location.hash.slice(1));
-{const d=(Q.get('de')||'').split(','),y=+d[0],x=+d[1];if(d.length>2&&y>48.8&&y<48.92&&x>2.21&&x<2.48)ici={n:d.slice(2).join(','),y,x};
+{const d=(Q.get('de')||'').split(','),y=+d[0],x=+d[1];if(d.length>2&&y>V.zone[0]&&y<V.zone[1]&&x>V.zone[2]&&x<V.zone[3])ici={n:d.slice(2).join(','),y,x};
  if(CAT[Q.get('c')])F.c.add(Q.get('c'));if(Q.get('d')==='tout')F.d=TOUT;
  const j=Q.get('j');if(/^\d{6}$/.test(j||'')&&j>=paris().j&&j<=FIN)jour=j}
 boutons();cadre();{const b=$('jours').querySelector('[aria-pressed=true]');if(b)$('jours').scrollLeft=b.offsetLeft-$('jours').offsetLeft-12}
 if(paris().j>FIN)avis("Les sorties affichées s'arrêtent au 31 janvier 2027. Les prochaines arrivent bientôt.");
 if(Q.has('moi'))localise();
-Promise.all([lis('donnees/evenements-ville-de-paris.json'),lis('donnees/brocantes-de-rue.json')]).then(([a,b])=>{E=[...b,...a];maj();if(Q.get('e'))ouvre(Q.get('e'))}).catch(()=>{$('titre').textContent="Les sorties n'ont pas pu être chargées. Recharge la page."});
-lis('donnees/carte.json').then(C=>{dessine(C);lieux=[...C.quartiers.map(q=>[q[0],q[2],q[1]]),...C.rues.map(r=>[r[0],r[2],r[1]])].map(l=>[...l,plat(l[0])])}).catch(()=>{});
+Promise.all([...V.fichiers.map(f=>lis(V.donnees+f))]).then(([a,b])=>{E=[...b,...a];maj();if(Q.get('e'))ouvre(Q.get('e'))}).catch(()=>{$('titre').textContent="Les sorties n'ont pas pu être chargées. Recharge la page."});
+lis(V.donnees+'carte.json').then(C=>{dessine(C);lieux=[...C.quartiers.map(q=>[q[0],q[2],q[1]]),...C.rues.map(r=>[r[0],r[2],r[1]])].map(l=>[...l,plat(l[0])])}).catch(()=>{});
 // L'heure avance : on rafraîchit la liste chaque minute, sauf pendant la lecture d'une fiche
 let vu=paris().j;setInterval(()=>{if(sel||groupe||choix)return;const j=paris().j;if(j!==vu){if(jour===vu)jour=j;vu=j;boutons()}const s=$('panneau').scrollTop;maj();$('panneau').scrollTop=s},60000);
 }

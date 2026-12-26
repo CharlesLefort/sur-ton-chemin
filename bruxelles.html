@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>La carte · Sur ton chemin</title>
+<meta name="description" content="Les sorties sympas près de toi, maintenant, à Bruxelles.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="theme.css">
+<style>
+html,body{height:100%}body{font-size:16px;line-height:1.45;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+#app{position:relative;height:100%;display:grid;grid-template:auto minmax(0,56fr) minmax(0,44fr)/minmax(0,1fr)}
+#app.liste{grid-template-rows:auto 0 minmax(0,1fr)}#app.liste #carte{visibility:hidden}
+#app.fiche{grid-template-rows:auto minmax(0,32fr) minmax(0,68fr)}
+header{background:var(--orange);padding:max(8px,env(safe-area-inset-top)) 12px 0;z-index:2}
+.marque a{display:block;font-size:clamp(40px,15vw,72px);line-height:.86;padding-bottom:4px;letter-spacing:-.025em;white-space:nowrap;text-decoration:none}
+.top{display:flex;border-block:var(--filet)}
+#plaque{flex:1;display:flex;align-items:center;gap:10px;min-height:46px;text-align:left;padding-right:8px}#plaque span{flex:1;display:flex;gap:8px;align-items:baseline}#plaque small{font-size:15px;font-weight:600;white-space:nowrap}
+#nom{font-size:24px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#loc{flex:none;width:52px;display:grid;place-items:center;background:var(--jaune);border-left:var(--filet)}#loc[aria-busy=true]{opacity:.5}#avis{margin:6px 0;font-size:15px;font-weight:600}
+.scroll{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 12px;margin:0 -12px}.scroll::-webkit-scrollbar{display:none}
+.scroll button{flex:none;min-height:44px;padding:0 12px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px}.scroll [aria-pressed=true]{background:var(--noir);color:#fff}
+#carte{position:relative;background:var(--out)}#map{position:absolute;inset:0;background:var(--out);font:inherit}
+#taille{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 0;z-index:1200;height:50px;padding:0 24px;background:var(--noir);color:#fff;border:3px solid #fff;font-size:21px}
+#consigne{position:absolute;left:10px;right:10px;top:10px;z-index:900;background:var(--noir);color:#fff;padding:8px 8px 8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}#consigne button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline}
+.leaflet-container .leaflet-control-attribution{font-size:11px;background:#fffc;color:var(--noir)}.leaflet-control-attribution a{color:inherit}
+.leaflet-touch .leaflet-bar,.leaflet-bar{border:3px solid var(--noir);border-radius:0;box-shadow:none}.leaflet-bar a:is(:first-child,:last-child){border-radius:0;color:var(--noir)}
+#panneau{overflow-y:auto;padding:0 12px 90px;border-top:var(--filet);overscroll-behavior:contain}.fiche #panneau{background:var(--jaune)}
+#titre{font-size:38px;padding:16px 0 0}
+#dist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px -12px 0;border-block:var(--filet)}#dist button{min-height:44px;font-weight:700;font-size:15px}#dist [aria-pressed=true]{background:var(--jaune)}
+#filtres{border-bottom:var(--filet)}
+#liste h2{font-size:26px;padding:18px 0 10px;display:flex;align-items:center;gap:8px}#liste h2 i{width:12px;height:12px;background:var(--noir)}#liste h2.n i{background:var(--orange)}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:calc(100% + 24px);margin:0 -12px;padding:14px 12px;text-align:left;align-items:start}.ev .ic{display:none}
+.ev:nth-of-type(4n+1){background:var(--jaune)}.ev:nth-of-type(4n+2){background:var(--bleu);color:#fff}.ev:nth-of-type(4n+3){background:var(--rose)}.ev:nth-of-type(4n){background:var(--orange)}
+.ev h3{font-size:30px;line-height:.94;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ev p{margin:6px 0 0;font-size:15px;line-height:1.35}.ev p b{font-weight:800}
+.pied{font-size:34px;line-height:.9;font-stretch:62%;font-weight:900;letter-spacing:-.015em;white-space:nowrap;text-align:right}.pied small{display:block;font:500 14px/1.3 Archivo,sans-serif;font-stretch:100%;text-transform:none;letter-spacing:0}
+.vide{padding:20px 0;max-width:46ch}.src{font-size:13px;padding-top:20px}
+.ret{min-height:44px;font-weight:700}
+#fiche h1{font-size:clamp(42px,14vw,60px);line-height:.92;padding:4px 0 16px;overflow-wrap:break-word;hyphens:auto}#fiche dl{margin:18px 0;border-top:3px solid var(--noir)}#fiche dl div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:3px solid var(--noir)}dd{margin:0;font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:8px}.act a{flex:1 1 150px}
+dialog{border:0;padding:0;width:min(520px,100%);max-width:100%;height:100%;max-height:100%;margin:0 auto;background:#fff;color:var(--noir)}dialog::backdrop{background:#000a}
+#lieu>div{height:100%;display:flex;flex-direction:column}#lieu h2{font-size:34px;flex:1}#lieu header{display:flex;align-items:center;padding-block:12px;border-bottom:var(--filet)}
+#q{min-height:54px;border:var(--filet);border-radius:0;background:#fff;margin:14px 12px 0;padding:0 14px;font-size:18px;font-weight:600;appearance:none}
+#res{overflow-y:auto;flex:1;margin-top:8px;padding:0 12px}#res button{display:block;width:100%;text-align:left;min-height:50px;border-bottom:3px solid var(--noir);font-weight:700}#res [data-carte]{background:var(--jaune);padding:0 12px}
+.ep{display:grid;place-items:center;transform:rotate(-8deg);background:#fff;color:var(--noir);border:3px solid var(--noir);width:36px;height:36px}.ep.n{background:var(--orange)}.ep.g{transform:rotate(6deg);font:900 20px Archivo,sans-serif;font-stretch:62%}.ep.o{background:var(--jaune);scale:1.35}
+.moi{width:22px;height:22px;background:var(--bleu);border:4px solid var(--noir);box-shadow:0 0 0 3px #fff;rotate:45deg}
+.rue{white-space:nowrap;font-size:12px;font-weight:500;pointer-events:none;text-shadow:0 0 2px var(--land),0 0 2px var(--land),0 0 3px var(--land)}.rue span{position:absolute;transform:translate(-50%,-50%) rotate(var(--a))}.rue.q span{font:800 14px Archivo,sans-serif;font-stretch:75%}
+@media(min-width:760px){#app,#app.liste,#app.fiche{grid-template:auto minmax(0,1fr)/400px minmax(0,1fr)}header{grid-column:1}.marque a{font-size:60px}#carte{grid-column:2;grid-row:1/3;border-left:var(--filet)}#panneau{grid-column:1;grid-row:2}#app.liste #carte{visibility:visible}#taille{display:none}#fiche h1{font-size:48px;line-height:.92}dialog{height:min(640px,90%);margin:auto;border:var(--filet)}}
+</style></head><body>
+<div id="app">
+<header><div class="marque"><a class="gros" href="index.html">Sur ton chemin</a></div><div class="top"><button id="plaque" aria-haspopup="dialog"><span><small>Près de</small><b id="nom" class="gros"></b></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button id="loc" aria-label="Me localiser" title="Me localiser"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div><p id="avis" role="status" hidden></p>
+<div class="scroll" id="jours" role="group" aria-label="Jour"></div></header>
+<div id="carte"><div id="map"></div><div id="consigne" hidden><span>Touche l'endroit d'où tu pars.</span><button id="annule">Annuler</button></div></div>
+<main id="panneau">
+<div id="vue"><h1 id="titre">Chargement de la carte de Bruxelles…</h1>
+<div id="dist" role="group" aria-label="Distance"></div><div class="scroll" id="filtres" role="group" aria-label="Filtres"></div>
+<div id="liste"></div>
+<p class="src">Version d'essai. Données relevées le 26 décembre 2026, jusqu'au 31 janvier 2027 : vérifie toujours la fiche avant de partir. Les distances sont en ligne droite. <br>Sorties : <a href="https://www.visit.brussels/fr/visiteurs/agenda">agenda.brussels, visit.brussels</a>. Marchés : Ville de Bruxelles (<a href="https://opendata.brussels.be/explore/dataset/marches-plein-air-vbx/">CC0</a>) et Région (<a href="https://opendata.brussels.be/explore/dataset/marches-alimentaires-region-bruxelloise/">CC BY 4.0</a>) ; les horaires peuvent changer les jours fériés. Carte : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture Maps Foundation, ODbL.</p></div>
+<div id="fiche" hidden></div></main><button id="taille" class="gros">Liste</button></div>
+<dialog id="lieu"><div><header><h2>D'où pars-tu ?</h2><button class="ret" id="ferme">Fermer</button></header><input id="q" type="search" autocomplete="off" placeholder="Une rue, une place, un quartier" aria-label="Rue, place ou quartier"><div id="res"></div></div></dialog>
+<script src="leaflet.js"></script>
+<script src="commun.js"></script>
+<script>
+{
+const V={"nom":"Bruxelles","tout":"Tout Bruxelles","dans":"dans Bruxelles","donnees":"donnees/bruxelles/","memoire":"ici-bruxelles","langue":true,"base":[4.2,50.7],"kx":70290,"zone":[50.76,50.92,4.24,4.49],"limites":[[50.75,4.21],[50.93,4.52]],"cadre":[[50.8,4.3],[50.89,4.42]],"fichiers":["evenements-agenda-brussels.json","marches.json"],"fiche":"","autre":"https://opendata.brussels.be/explore/dataset/marches-plein-air-vbx/","credit":"agenda.brussels, visit.brussels","creditAutre":"marchés, données ouvertes de la Ville et de la Région de Bruxelles","departs":[["Grand-Place",50.8467,4.3525],["Place du Jeu de Balle, Marolles",50.8372,4.3455],["Sablon",50.8411,4.3545],["Sainte-Catherine",50.8505,4.3476],["Parvis de Saint-Gilles",50.8302,4.3453],["Place Flagey",50.8276,4.3722],["Place du Châtelain",50.8243,4.3605],["Place Jourdan",50.8372,4.3813],["Gare du Midi",50.8357,4.3363],["Gare du Nord",50.8604,4.3606]]};KX=V.kx;
+const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('adm-'+k));localStorage.setItem('adm-'+k,JSON.stringify(v))}catch{return null}};
+const FIN='270131',DEBUT='261226';let E=[],G=null,jour,sel=null,groupe=null,choix=false;
+let ici=mem(V.memoire)||{n:V.departs[0][0],y:V.departs[0][1],x:V.departs[0][2]};
+const F={d:2000,c:new Set(),free:false,kid:false,nores:false};
+const loin=e=>metres(e,ici);
+function garde(){return E.map(e=>{if(F.c.size&&!F.c.has(e.c)||F.free&&e.p!==0||F.kid&&!e.k||F.nores&&e.r!==0)return;const m=loin(e);if(m>F.d)return;const s=etat(e,jour);return s&&{e,m,s}}).filter(Boolean).sort((a,b)=>a.s.g-b.s.g||(a.s.g?a.s.o-b.s.o||a.m-b.m:a.m-b.m))}
+const langue=e=>V.langue&&e.v?` · ${{nl:'En néerlandais',en:'En anglais'}[e.v]||'Autre langue'}`:'';
+const ligne=({e,m,s})=>`<button class="ev${s.g?'':' n'}" data-i="${esc(e.i)}"><span class="ic">${ico(e.c)}</span><span><h3>${esc(e.t)}</h3><p><b>${esc(s.s)}</b> · ${prix(e)}${e.r===2?' · Sur réservation':''}${langue(e)}</p><p>${esc(e.n)}</p></span><span class="pied">${dist(m)}</span></button>`;
+let R=[],max=40;
+function liste(){
+  const auj=jour===paris().j,L=groupe?R.filter(r=>groupe.has(r.e.i)):R,now=L.filter(r=>!r.s.g),ap=L.filter(r=>r.s.g);
+  $('titre').textContent=groupe?`${L.length} sorties au même endroit`:`${L.length||'Aucune'} sortie${L.length>1?'s':''} ${auj?"aujourd'hui":long(jour)}`;
+  let h=groupe?'<button class="ret" id="tout">Revenir à toutes les sorties</button>':'';
+  if(!L.length)h+=`<div class="vide"><p>Rien ne correspond ${F.d<TOUT?`à moins de ${dist(F.d)}`:V.dans} pour ce jour.</p><button class="bt" id="elargir">${F.d<TOUT?'Chercher dans '+V.tout.replace('Tout','tout'):'Retirer les filtres'}</button></div>`;
+  const n1=now.slice(0,max),n2=ap.slice(0,Math.max(0,max-n1.length)+(now.length?15:0));
+  if(now.length)h+=`<h2 class="n"><i></i>Ouvert en ce moment</h2>`+n1.map(ligne).join('');
+  if(ap.length)h+=(auj?`<h2><i></i>Plus tard aujourd'hui</h2>`:'')+n2.map(ligne).join('');
+  if(n1.length+n2.length<L.length)h+=`<p><button class="bt s" id="plus">Voir la suite</button></p>`;
+  $('liste').innerHTML=h}
+function maj(){R=garde();if(!sel)liste();epingles()}
+function boutons(){
+  const t=paris().j;let d=t>FIN?plus(FIN,-6):t<DEBUT?DEBUT:t;if(!jour||jour<d)jour=d;const J=[];for(let i=0;i<14&&d<=FIN;i++,d=plus(d,1))J.push(d);
+  const y=$('jours').scrollLeft;if(!J.includes(jour))J.push(jour);$('jours').innerHTML=J.map(j=>`<button data-j="${j}" aria-pressed="${j===jour}">${j===t?"Aujourd'hui":j===plus(t,1)?'Demain':dit(j,{weekday:'short',day:'numeric'})}</button>`).join('');$('jours').scrollLeft=y;
+  $('dist').innerHTML=[[500,'500 m'],[1000,'1 km'],[2000,'2 km'],[TOUT,V.tout]].map(([v,l])=>`<button data-d="${v}" aria-pressed="${F.d===v}">${l}</button>`).join('');
+  const x=$('filtres').scrollLeft;$('filtres').innerHTML=[['free','Gratuit'],['nores','Sans réservation'],['kid','Avec enfants']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${F[k]}">${l}</button>`).join('')+Object.keys(CAT).map(c=>`<button data-c="${c}" aria-pressed="${F.c.has(c)}">${ico(c,18)}${CAT[c][0]}</button>`).join('');$('filtres').scrollLeft=x;
+  $('nom').textContent=ici.n}
+
+// Carte
+const map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:V.limites,maxBoundsViscosity:.8,zoomSnap:.5}).setView([ici.y,ici.x],14);
+map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture');
+if(matchMedia('(min-width:760px)').matches)L.control.zoom({position:'topright',zoomInTitle:'Agrandir',zoomOutTitle:'Réduire'}).addTo(map);
+const cr=(n,z)=>{const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none';return L.canvas({pane:n,padding:.3})},r1=cr('fond',201),r2=cr('petites',202),r3=cr('grandes',203),lab=L.layerGroup().addTo(map),pins=L.layerGroup().addTo(map);map.createPane('noms').style.zIndex=450;
+const dec=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([V.base[1]+a[i+1]/1e5,V.base[0]+a[i]/1e5]);return o};
+const probe=document.createElement('i');document.body.append(probe);const coul=v=>{probe.style.color=`var(--${v})`;return getComputedStyle(probe).color};
+const fonds=[];const ep=(b)=>{const z=map.getZoom();return z>=17?b*2.6:z>=16?b*1.8:z>=15?b*1.2:z>=14?b*.8:b*.55};
+let petites,cercle;
+function teinte(){for(const[l,f,s,w]of fonds)l.setStyle({fillColor:f&&coul(f),color:s?coul(s):undefined,weight:w?ep(w):0});cercle?.setStyle({color:coul('blue')})}
+function dessine(C){
+  const P=(k,f,i)=>{const l=L.polygon(C[k].map(p=>i?p.map(dec):[dec(p)]),{renderer:r1,stroke:false,fillOpacity:1,interactive:false,smoothFactor:1.5}).addTo(map);fonds.push([l,f])};
+  const Q=(k,r,s,w)=>{const l=L.polyline(C[k].map(dec),{renderer:r,interactive:false,lineCap:'round',smoothFactor:1.5});fonds.push([l,0,s,w]);return l};
+  P('paris','land');P('parc','park',1);P('eau','water',1);petites=Q('rc',r2,'road',2.5);Q('rb',r3,'main',3.5).addTo(map);Q('ra',r3,'main',5).addTo(map);
+  G=C;fond()}
+function fond(){const z=map.getZoom();if(petites){z>=14?petites.addTo(map):petites.remove();teinte()}noms()}
+function noms(){lab.clearLayers();if(!G)return;const z=map.getZoom(),b=map.getBounds(),pris=[];
+  const pose=(n,x,y,a,q,w)=>{const p=map.latLngToContainerPoint([y,x]),r=a*Math.PI/180,W=Math.abs(Math.cos(r))*w/2+8,H=Math.abs(Math.sin(r))*w/2+9;if(pris.some(o=>Math.abs(o.x-p.x)<o.W+W&&Math.abs(o.y-p.y)<o.H+H))return;pris.push({x:p.x,y:p.y,W,H});L.marker([y,x],{pane:'noms',interactive:false,keyboard:false,icon:L.divIcon({className:'rue'+(q?' q':''),iconSize:[0,0],html:`<span style="--a:${+a}deg">${esc(n)}</span>`})}).addTo(lab)};
+  if(z<15.5&&z>=12.5)for(const[n,x,y]of G.quartiers.slice(0,z<14?45:71))if(b.contains([y,x])){const c=n.replace(/^(Le )?Quartier (des |du |de la |de l'|de |d')?/,'');pose(c[0].toUpperCase()+c.slice(1),x,y,0,1,c.length*8)}
+  if(z>=15)for(const[n,x,y,a,k,l]of G.rues){if(pris.length>45)break;if(z<16&&k>1||z<17&&k===2&&l<200)continue;if(b.contains([y,x]))pose(n,x,y,a,0,n.length*6.5)}}
+const moi=L.marker([ici.y,ici.x],{draggable:true,zIndexOffset:2000,title:'Ton point de départ',alt:'Ton point de départ',icon:L.divIcon({className:'',iconSize:[22,22],html:'<div class="moi"></div>'})}).addTo(map);
+cercle=L.circle([ici.y,ici.x],{radius:1,weight:3,dashArray:'7 7',fill:false,interactive:false}).addTo(map);
+function epingles(){pins.clearLayers();const T=[],vu=sel&&!R.some(r=>r.e===sel.e)?[sel,...R]:R;
+  for(const r of vu){const p=map.latLngToLayerPoint([r.e.y,r.e.x]),o=sel&&r.e===sel.e;const g=!o&&T.find(g=>!g.o&&Math.hypot(g.p.x-p.x,g.p.y-p.y)<38);g?g.r.push(r):T.push({p,r:[r],o})}
+  for(const g of T){const n=g.r.length,f=g.r[0],now=g.r.some(r=>!r.s.g);L.marker([f.e.y,f.e.x],{zIndexOffset:g.o?1500:now?500:0,title:n>1?n+' sorties':f.e.t,alt:n>1?n+' sorties':f.e.t,icon:L.divIcon({className:'',iconSize:[36,36],iconAnchor:n>1?[18,18]:[18,40],html:`<div class="ep${now?' n':''}${n>1?' g':''}${g.o?' o':''}"><span>${n>1?n:ico(f.e.c,18)}</span></div>`})}).on('click',()=>{
+    if(choix)return depart(f.e.y,f.e.x);if(n===1)return ouvre(f.e.i);
+    const b=L.latLngBounds(g.r.map(r=>[r.e.y,r.e.x]));if(map.getZoom()>=17.5||b.getNorthEast().distanceTo(b.getSouthWest())<25){ferme(true);groupe=new Set(g.r.map(r=>r.e.i));$('app').className=innerWidth<760?'liste':'';taille();liste();$('panneau').scrollTop=0}else map.fitBounds(b,{padding:[50,50],maxZoom:18})}).addTo(pins)}}
+function cadre(){moi.setLatLng([ici.y,ici.x]);cercle.setLatLng([ici.y,ici.x]);if(!$('map').offsetHeight)return; // carte masquée derrière la liste : recadrée à son retour
+  map.stop();map.invalidateSize({pan:false});const r=F.d;if(F.d<TOUT){cercle.setRadius(r).addTo(map);map.fitBounds(L.latLng(ici.y,ici.x).toBounds(r*1.7),{animate:false})}else{cercle.remove();map.fitBounds(V.cadre,{animate:false})}}
+function depart(y,x,n,temp){avis('');if(!n){n='Point choisi sur la carte';let d=1e9;if(G)for(const r of G.rues){const e=Math.hypot(r[2]-y,(r[1]-x)*.66);if(e<d){d=e;if(e<.0025)n=r[0]}}}
+  ici={n,y,x};if(!temp)mem(V.memoire,ici);viser(false);ferme(true);groupe=null;boutons();cadre();maj();$('panneau').scrollTop=0}
+function viser(v){choix=v;$('consigne').hidden=!v}
+map.on('zoomend',()=>{fond();epingles()}).on('moveend',noms).on('click',e=>choix&&depart(e.latlng.lat,e.latlng.lng));
+moi.on('dragend',()=>{const p=moi.getLatLng();depart(p.lat,p.lng)});
+new MutationObserver(teinte).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',teinte);
+const ro=new ResizeObserver(()=>$('map').offsetHeight&&map.invalidateSize());ro.observe($('map'));
+
+// Fiche
+function avis(t){$('avis').textContent=t;$('avis').hidden=!t}
+let haut=0,avant=''; // d'où l'on vient, pour y revenir après une fiche
+
+function ouvre(i){const e=E.find(e=>e.i===i),s=etat(e,jour);if(!s)return;if(!sel){haut=$('panneau').scrollTop;avant=$('app').className}sel={e,s,m:loin(e)};
+  const D=Object.values(e.h).flat().sort().filter(d=>d>jour),q=e.u?(/^https?:/.test(e.u)?e.u:V.fiche+encodeURIComponent(e.u)):V.autre,t=paris().j;
+  $('fiche').innerHTML=`<button class="ret" id="retour">‹ Retour à la liste</button><h1>${esc(e.t)}</h1><p>${esc(e.l)}</p><div class="act"><a class="bt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+e.y},${+e.x}&travelmode=walking">Y aller</a><a class="bt s" target="_blank" rel="noopener" href="${esc(q)}">${e.u?'Voir la fiche officielle':'Voir la source'}</a></div>
+  <dl><div><dt>Quand</dt><dd class="${s.g?'':'n'}">${jour===t?"Aujourd'hui":esc(long(jour)[0].toUpperCase()+long(jour).slice(1))}, ${esc(s.h[0].toLowerCase()+s.h.slice(1))}</dd></div>
+  ${D.length?`<div><dt>Ensuite</dt><dd>${D.length>5?`${D.length} autres dates jusqu'au ${dit(D.at(-1),{day:'numeric',month:'long'})}${D.at(-1)>=plus(FIN,-1)?' au moins':''}`:D.map(d=>dit(d,{weekday:'short',day:'numeric',month:'short'})).map(esc).join(', ')}</dd></div>`:''}
+  <div><dt>Où</dt><dd>${esc(e.n)}<br><span style="font-weight:400">${esc(e.a)}</span></dd></div><div><dt>Distance</dt><dd>${dist(sel.m)} en ligne droite</dd></div>
+  <div><dt>Prix</dt><dd>${prix(e)}${e.d?`<br><span style="font-weight:400">${esc(e.d)}</span>`:''}</dd></div>${langue(e)?`<div><dt>Langue</dt><dd>${langue(e).slice(3)}</dd></div>`:''}${e.r>=0?`<div><dt>Réserver</dt><dd>${['Pas nécessaire','Conseillé','Obligatoire'][e.r]}</dd></div>`:''}</dl>
+  <p class="src">Source : ${/^[bm]/.test(e.i)?V.creditAutre:V.credit}. Relevé le 26 décembre 2026.</p>`;
+  $('vue').hidden=true;$('fiche').hidden=false;$('app').className='fiche';taille();$('panneau').scrollTop=0;map.invalidateSize();map.setView([e.y,e.x],Math.max(15.5,map.getZoom()),{animate:false});epingles()}
+function ferme(muet){if(!sel)return;sel=null;$('vue').hidden=false;$('fiche').hidden=true;$('app').className=avant;taille();liste();$('panneau').scrollTop=haut;if(!muet){map.invalidateSize();cadre();epingles()}}
+function taille(){$('taille').textContent=$('app').classList.contains('liste')?'Carte':'Liste';$('taille').hidden=$('app').classList.contains('fiche')}
+
+// Point de départ
+const plat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-’']/g,' ');let lieux=[];
+const PRES=V.departs;
+function cherche(){const q=plat($('q').value.trim());const r=q.length<2?PRES:lieux.filter(l=>l[3].includes(q)).sort((a,b)=>b[3].startsWith(q)-a[3].startsWith(q)||a[0].length-b[0].length).slice(0,20);
+  $('res').innerHTML=(q.length<2?'<button data-carte="1">Choisir sur la carte</button>':'')+(r.map(l=>`<button data-y="${+l[1]}" data-x="${+l[2]}">${esc(l[0])}</button>`).join('')||"<p>Aucun lieu trouvé. Essaie sans le numéro de rue.</p>")}
+$('plaque').addEventListener('click',()=>{$('q').value='';cherche();$('lieu').showModal()});$('ferme').addEventListener('click',()=>$('lieu').close());$('q').addEventListener('input',cherche);
+$('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('lieu').close();if(b.dataset.carte){ferme();$('app').className='';taille();viser(true)}else depart(+b.dataset.y,+b.dataset.x,b.textContent)});
+// Position du téléphone : utilisée sur place, ni envoyée ni enregistrée
+function localise(){if(!navigator.geolocation)return avis('Ce navigateur ne donne pas la position. Choisis ton point de départ dans le bandeau bleu.');
+  $('loc').setAttribute('aria-busy','true');avis('Recherche de ta position…');const fin=()=>$('loc').removeAttribute('aria-busy');
+  navigator.geolocation.getCurrentPosition(p=>{fin();const{latitude:y,longitude:x,accuracy:a}=p.coords;if(y<V.zone[0]||y>V.zone[1]||x<V.zone[2]||x>V.zone[3])return avis("Tu es hors de la zone d'essai, limitée à Bruxelles. Choisis un point de départ dans le bandeau bleu.");depart(y,x,'Ma position',true);if(a>500)avis('Position approximative. Touche le bandeau bleu pour la préciser.')},
+    e=>{fin();avis(e.code===1?"La localisation est refusée. Autorise-la dans les réglages du navigateur, ou choisis ton point de départ dans le bandeau bleu.":"Position introuvable pour l'instant. Réessaie, ou choisis ton point de départ dans le bandeau bleu.")},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+$('loc').addEventListener('click',localise);
+$('annule').addEventListener('click',()=>viser(false));
+$('taille').addEventListener('click',()=>{$('app').classList.toggle('liste');taille();if(!$('app').classList.contains('liste')){cadre();epingles()}});
+$('jours').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jour=b.dataset.j;const s=$('jours').scrollLeft;ferme();groupe=null;max=40;boutons();$('jours').scrollLeft=s;maj();$('panneau').scrollTop=0});
+$('panneau').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.i)return ouvre(d.i);if(b.id==='retour')return ferme();
+  if(b.id==='plus'){max+=60;return liste()}if(b.id==='tout')groupe=null;
+  else{if(b.id==='elargir'){if(F.d<TOUT)F.d=TOUT;else{F.c.clear();F.free=F.kid=F.nores=false}}else if(d.d)F.d=+d.d;else if(d.f)F[d.f]=!F[d.f];else if(d.c)F.c.has(d.c)?F.c.delete(d.c):F.c.add(d.c);else return;groupe=null;max=40;if(d.d||b.id==='elargir')cadre()}
+  boutons();maj()});
+const lis=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()});
+// Arrivée depuis la page d'accueil : carte.html#de=lat,lon,nom&c=broc&j=270103&e=b3&moi=1
+const Q=new URLSearchParams(location.hash.slice(1));
+{const d=(Q.get('de')||'').split(','),y=+d[0],x=+d[1];if(d.length>2&&y>V.zone[0]&&y<V.zone[1]&&x>V.zone[2]&&x<V.zone[3])ici={n:d.slice(2).join(','),y,x};
+ if(CAT[Q.get('c')])F.c.add(Q.get('c'));if(Q.get('d')==='tout')F.d=TOUT;
+ const j=Q.get('j');if(/^\d{6}$/.test(j||'')&&j>=paris().j&&j<=FIN)jour=j}
+boutons();cadre();{const b=$('jours').querySelector('[aria-pressed=true]');if(b)$('jours').scrollLeft=b.offsetLeft-$('jours').offsetLeft-12}
+if(paris().j>FIN)avis("Les sorties affichées s'arrêtent au 31 janvier 2027. Les prochaines arrivent bientôt.");
+if(Q.has('moi'))localise();
+Promise.all([...V.fichiers.map(f=>lis(V.donnees+f))]).then(([a,b])=>{E=[...b,...a];maj();if(Q.get('e'))ouvre(Q.get('e'))}).catch(()=>{$('titre').textContent="Les sorties n'ont pas pu être chargées. Recharge la page."});
+lis(V.donnees+'carte.json').then(C=>{dessine(C);lieux=[...C.quartiers.map(q=>[q[0],q[2],q[1]]),...C.rues.map(r=>[r[0],r[2],r[1]])].map(l=>[...l,plat(l[0])])}).catch(()=>{});
+// L'heure avance : on rafraîchit la liste chaque minute, sauf pendant la lecture d'une fiche
+let vu=paris().j;setInterval(()=>{if(sel||groupe||choix)return;const j=paris().j;if(j!==vu){if(jour===vu)jour=j;vu=j;boutons()}const s=$('panneau').scrollTop;maj();$('panneau').scrollTop=s},60000);
+}
+</script></body></html>

@@ -12,10 +12,11 @@ function etat(e,jour){ // ce que propose l'événement le jour choisi : g = 0 en
   const t=paris(),auj=jour===t.j,k=Object.keys(e.h).find(k=>e.h[k].includes(jour));
   if(k===undefined)return null;
   if(!k)return auj&&t.m>1080?null:{g:1,o:0,s:'Horaires à vérifier',h:'Horaires à vérifier'};
-  const I=k.split(' ').map(z=>{const[a,b]=z.split('-');let A=mn(a),B=mn(b);if(B<=A)B+=1440;return{a,b,A,B,libre:e.c==='expo'||e.c==='broc'||B-A>=180}}).sort((p,q)=>p.A-q.A),h=I.map(i=>hh(i.a)+' à '+hh(i.b)).join(', ');
+  const I=k.split(' ').map(z=>{const[a,b]=z.split('-');if(!b)return{a,A:mn(a),B:mn(a),libre:false};let A=mn(a),B=mn(b);if(B<=A)B+=1440;return{a,b,A,B,libre:e.c==='expo'||e.c==='broc'||B-A>=180}}).sort((p,q)=>p.A-q.A),h=I.map(i=>i.b?hh(i.a)+' à '+hh(i.b):'à partir de '+hh(i.a)).join(', ');
   if(!auj)return{g:1,o:I[0].A,s:I[0].libre?h:'À '+hh(I[0].a),h};
   const n=I.find(i=>i.A<=t.m&&t.m<i.B&&i.libre);if(n)return{g:0,o:0,s:'Jusqu\'à '+hh(n.b),h};
   const p=I.find(i=>i.A>t.m);if(!p)return null;const w=p.A-t.m;return{g:1,o:p.A,s:w<=60?`Dans ${w} min, à ${hh(p.a)}`:'À '+hh(p.a),h}}
-const prix=e=>['Gratuit','Payant','Gratuit sous condition'][e.p];
-const metres=(e,d)=>Math.hypot((e.y-d.y)*111320,(e.x-d.x)*73200);
+const prix=e=>['Gratuit','Payant','Gratuit sous condition'][e.p]||'Prix non indiqué';
+let KX=73200; // mètres par degré de longitude, à la latitude de la ville
+const metres=(e,d)=>Math.hypot((e.y-d.y)*111320,(e.x-d.x)*KX);
 const TOUT=1e6; // rayon « Tout Paris »
