@@ -34,10 +34,10 @@ nav{display:flex;gap:26px}nav a{min-height:44px;display:flex;align-items:center;
 #cats .ic{grid-column:1;align-self:start;justify-self:start}#cats .ic svg{width:40px;height:40px}#cats b{grid-column:2;grid-row:1/3;font-size:clamp(84px,11vw,180px);line-height:.74;align-self:end;letter-spacing:-.04em}#cats h3{font-size:clamp(26px,2.6vw,42px)}#cats a:hover h3{text-decoration:underline;text-decoration-thickness:4px}
 #cats a:nth-child(9n+1),#cats a:nth-child(9n+6){background:var(--jaune)}#cats a:nth-child(9n+2),#cats a:nth-child(9n+7){background:var(--bleu);color:#fff}#cats a:nth-child(9n+3),#cats a:nth-child(9n+8){background:var(--rose)}#cats a:nth-child(9n+4){background:var(--orange)}#cats a:nth-child(9n+5){background:var(--noir);color:#fff}#cats a:nth-child(9n){background:var(--orange)}
 #quartiers{display:flex;flex-wrap:wrap;margin-inline:calc(-1*max(18px,3vw));padding-inline:max(18px,3vw);border-bottom:var(--filet)}#quartiers span,#quartiers a{min-height:60px;display:flex;align-items:center;font-weight:700}#quartiers a{padding:0 16px;text-decoration:none}#quartiers span{padding-right:10px}#quartiers a:hover{background:var(--noir);color:#fff}
-/* Brocantes : les dates d'une tournée */
-#brocantes{background:var(--jaune)}#dates{margin-top:clamp(24px,3vw,44px);border-top:var(--filet)}
+/* Ce week-end : les dates d'une tournée */
+#plus{margin-top:28px}#weekend{background:var(--jaune)}#dates{margin-top:clamp(24px,3vw,44px);border-top:var(--filet)}
 #dates a{display:grid;grid-template-columns:clamp(150px,22vw,330px) minmax(0,1fr) auto;gap:8px 24px;align-items:center;padding:12px 0 10px;border-bottom:var(--filet);text-decoration:none}#dates a:hover{background:var(--noir);color:var(--jaune);box-shadow:-3vw 0 var(--noir),3vw 0 var(--noir)}
-#dates b{display:block;font-size:clamp(40px,5.4vw,78px);line-height:.86;white-space:nowrap}#dates h3{font-size:clamp(24px,3vw,42px)}#dates small{font-size:16px;font-weight:700;white-space:nowrap}
+#dates b{display:block;font-size:clamp(40px,5.4vw,78px);line-height:.86;white-space:nowrap}#dates h3{font-size:clamp(24px,3vw,42px)}#dates h3+p{font-size:16px;font-weight:600;margin-top:4px}#dates small{font-size:16px;font-weight:700;white-space:nowrap}
 /* Application */
 #app{background:var(--bleu);color:#fff;border-block:var(--filet);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(32px,5vw,90px);align-items:center;padding-bottom:0}
 #app .txt{padding-bottom:clamp(44px,6vw,88px)}#app p{margin-top:22px;font-weight:500}
@@ -52,9 +52,9 @@ details{border-top:var(--filet)}details:last-child{border-bottom:var(--filet)}su
 @media(max-width:760px){#hero{display:block;min-height:0}#plaque{border-right:0;border-bottom:var(--filet);padding-top:18px}#plaque h1{font-size:clamp(52px,16.6vw,118px)}
 #cadre{height:400px}#plan{width:1200px}#rond{width:270px;height:270px;margin:-135px}#tags a{width:206px}
 .act .bt{flex:1 1 240px}#cats{grid-template-columns:repeat(2,minmax(0,1fr))}#cats a{min-height:142px;padding:12px 14px}#cats b{font-size:clamp(62px,19vw,120px)}#cats h3{font-size:22px;grid-column:1/3;grid-row:3;margin-top:10px}#cats .ic svg{width:30px;height:30px}#cats a:last-child{grid-column:1/3}
-#dates a{grid-template-columns:132px minmax(0,1fr);align-items:start}#dates small{grid-column:2}#dates b{font-size:35px}#quartiers{padding-block:8px}#quartiers span{width:100%}#quartiers span,#quartiers a{min-height:46px}#quartiers a{padding:0 20px 0 0}#app{grid-template-columns:minmax(0,1fr)}#app .txt{padding-bottom:0}}
+#dates a{grid-template-columns:132px minmax(0,1fr);align-items:start}#dates h3+p{font-size:16px;font-weight:600;margin-top:4px}#dates small{grid-column:2}#dates b{font-size:35px}#quartiers{padding-block:8px}#quartiers span{width:100%}#quartiers span,#quartiers a{min-height:46px}#quartiers a{padding:0 20px 0 0}#app{grid-template-columns:minmax(0,1fr)}#app .txt{padding-bottom:0}}
 </style></head><body>
-<header class="haut"><a class="gros" href="index.html">Sur ton chemin</a><nav aria-label="Pages"><a href="#brocantes">Brocantes</a><a href="#app">L'application</a><a href="carte.html">Ouvrir la carte</a></nav></header>
+<header class="haut"><a class="gros" href="index.html">Sur ton chemin</a><nav aria-label="Pages"><a href="#weekend">Ce week-end</a><a href="#app">L'application</a><a href="carte.html">Ouvrir la carte</a></nav></header>
 <main>
 <section id="hero">
 <div id="plaque"><h1>Qu’est-ce qu’il y a de sympa près de toi, maintenant ?</h1><div><p>Brocantes, concerts, expos, balades : ce qui se passe tout près de toi, sur une carte. Pour l'instant à Paris.</p>
@@ -66,7 +66,7 @@ details{border-top:var(--filet)}details:last-child{border-bottom:var(--filet)}su
 <div id="cats"></div>
 <div id="quartiers"><span>Ou pars d'un quartier :</span></div></section>
 
-<section class="band" id="brocantes"><div class="tete"><h2>Les prochaines brocantes de rue</h2><p>Annoncées par la Ville de Paris. Les horaires ne sont pas indiqués, vérifie avant de partir.</p></div><div id="dates"></div></section>
+<section class="band" id="weekend"><div class="tete"><h2>Ce week-end</h2><p>Un peu de tout, et ça ne dure pas.</p></div><div id="dates"></div><p id="plus"><a class="bt" href="carte.html">Tout voir sur la carte</a></p></section>
 
 <section class="band" id="app"><div class="txt"><h2>Et si ton téléphone te prévenait quand tu passes à côté ?</h2><p>C'est le but de l'application, en préparation pour iPhone, puis pour Android : une brocante, un concert ou une expo à deux rues de ton chemin, et tu reçois un message. Tu choisis ce qui t'intéresse et à quelle distance.</p><p>En attendant, la carte marche déjà dans le navigateur de ton téléphone.</p></div>
 <div id="tel" role="img" aria-label="Exemple de notification : une brocante à 250 mètres"><strong class="gros">11:20</strong><small>dimanche</small><div class="notif"><img src="icone.svg" alt=""><span><b class="gros">Brocante à 250 m</b>Place Maubert, sur ta route. Exemple de message.</span></div></div></section>
@@ -103,10 +103,16 @@ Promise.all([lis('donnees/evenements-ville-de-paris.json'),lis('donnees/brocante
   if(R.length){const n={};for(const r of R)n[r.e.c]=(n[r.e.c]||0)+1;cats(n);const o=R.filter(r=>!r.s.g).length;
     $('tj').textContent=`${R.length} sorties à Paris d'ici ce soir`;$('sj').textContent=(o?`Dont ${o} ouvertes en ce moment. `:'')+"Choisis une envie, la carte s'ouvre dessus."}
   proches=R.filter(r=>r.m<=2000&&r.s.o!==0||!r.s.g&&r.m<=2000).sort((p,q)=>p.s.g-q.s.g||p.m-q.m);pose();
-  const B=b.flatMap(e=>{const d=Object.values(e.h).flat().filter(d=>d>=j).sort();return d.length?[{e,d:d[0]}]:[]}).sort((p,q)=>p.d.localeCompare(q.d)).slice(0,8);
-  if(!B.length)$('brocantes').hidden=true;
-  $('dates').innerHTML=B.map(({e,d})=>`<a href="carte.html#j=${d}&e=${encodeURIComponent(e.i)}"><b class="gros">${dit(d,{weekday:'short'}).replace('.','')} ${dit(d,{day:'numeric',month:'numeric'}).replace(/^0/,'')}</b><h3>${esc(e.n)}</h3><small>${esc(e.a)}</small></a>`).join('');
-}).catch(()=>{$('brocantes').hidden=true});
+  // Ce week-end : samedi et dimanche qui viennent (ou en cours), en alternant les catégories, le plus éphémère d'abord
+  const sem=dt(j).getUTCDay(),J=sem===0?[j]:[plus(j,6-sem),plus(j,7-sem)],nb=e=>Object.values(e.h).flat().length,parCat={};
+  for(const e of[...b,...a])for(const d of J){const s=etat(e,d);if(s&&nb(e)<=6&&(e.c==='broc'||s.s!=='Horaires à vérifier')&&!/programme|agenda/i.test(e.t)){(parCat[e.c]??=[]).push({e,d,s});break}}
+  for(const c in parCat)parCat[c].sort((p,q)=>nb(p.e)-nb(q.e)||p.e.i.localeCompare(q.e.i));
+  const W=[];for(let k=0;W.length<8&&k<8;k++)for(const c in CAT)if(parCat[c]?.[k]&&W.length<8)W.push(parCat[c][k]);
+  W.sort((p,q)=>p.d.localeCompare(q.d)||p.s.o-q.s.o);
+  if(!W.length)$('weekend').hidden=true;
+  $('plus').firstChild.href='carte.html#d=tout&j='+J[0];
+  $('dates').innerHTML=W.map(({e,d,s})=>`<a href="carte.html#j=${d}&e=${encodeURIComponent(e.i)}"><b class="gros">${dit(d,{weekday:'long'})}</b><div><h3>${esc(e.t)}</h3><p>${esc(s.s)} · ${prix(e)} · ${esc(e.n)}</p></div><small>${CAT[e.c][0]}</small></a>`).join('');
+}).catch(()=>{$('weekend').hidden=true});
 let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(pose,150)});
 }
 </script></body></html>
