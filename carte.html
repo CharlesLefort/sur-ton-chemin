@@ -100,10 +100,10 @@ function boutons(){
   $('nom').textContent=ici.n;$('revenir').hidden=!zone;$('revenir').textContent=ici.n==='Ma position'?'Revenir à ma position':'Revenir près de : '+ici.n}
 
 // Carte
-const map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:V.limites,maxBoundsViscosity:.8,zoomSnap:.5}).setView([ici.y,ici.x],14);
+const map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:V.limites,maxBoundsViscosity:.8,inertiaMaxSpeed:1200,inertiaDeceleration:6000,zoomSnap:.5}).setView([ici.y,ici.x],14);
 map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture');
 if(matchMedia('(min-width:760px)').matches)L.control.zoom({position:'topright',zoomInTitle:'Agrandir',zoomOutTitle:'Réduire'}).addTo(map);
-const cr=(n,z)=>{const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none';return L.canvas({pane:n,padding:.3})},r1=cr('fond',201),r2=cr('petites',202),r3=cr('grandes',203),lab=L.layerGroup().addTo(map),pins=L.layerGroup().addTo(map);map.createPane('noms').style.zIndex=450;
+const cr=(n,z)=>{const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none';return L.canvas({pane:n,padding:.5})},r1=cr('fond',201),r2=cr('petites',202),r3=cr('grandes',203),lab=L.layerGroup().addTo(map),pins=L.layerGroup().addTo(map);map.createPane('noms').style.zIndex=450;
 const dec=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([V.base[1]+a[i+1]/1e5,V.base[0]+a[i]/1e5]);return o};
 const probe=document.createElement('i');document.body.append(probe);const coul=v=>{probe.style.color=`var(--${v})`;return getComputedStyle(probe).color};
 const fonds=[];const ep=(b)=>{const z=map.getZoom();return z>=17?b*2.6:z>=16?b*1.8:z>=15?b*1.2:z>=14?b*.8:b*.55};
@@ -121,15 +121,16 @@ function noms(){lab.clearLayers();if(!G)return;const z=map.getZoom(),b=map.getBo
   if(z>=15)for(const[n,x,y,a,k,l]of G.rues){if(pris.length>45)break;if(z<16&&k>1||z<17&&k===2&&l<200)continue;if(b.contains([y,x]))pose(n,x,y,a,0,n.length*6.5)}}
 const moi=L.marker([ici.y,ici.x],{draggable:true,zIndexOffset:2000,title:'Ton point de départ',alt:'Ton point de départ',icon:L.divIcon({className:'',iconSize:[22,22],html:'<div class="moi"></div>'})}).addTo(map);
 cercle=L.circle([ici.y,ici.x],{radius:1,weight:3,dashArray:'7 7',fill:false,interactive:false}).addTo(map);
-function epingles(){pins.clearLayers();const T=[],P=parLieu(RE=zone?garde(map.getBounds().pad(.5)):R),vu=sel&&!RE.some(r=>r.e===sel.e)?[[sel],...P]:P;
+function epingles(){pins.clearLayers();const T=[],P=parLieu(RE=zone?garde(map.getBounds().pad(1)):R),vu=sel&&!RE.some(r=>r.e===sel.e)?[[sel],...P]:P;
   for(const r of vu){const p=map.latLngToLayerPoint([r[0].e.y,r[0].e.x]),o=sel&&r.some(r=>r.e===sel.e);const g=!o&&T.find(g=>!g.o&&Math.hypot(g.p.x-p.x,g.p.y-p.y)<38);g?g.r.push(r):T.push({p,r:[r],o})}
   for(const g of T){const n=g.r.length,f=g.r[0][0],now=g.r.flat().some(r=>!r.s.g),nom=n>1?n+' lieux':g.r[0].length>1?`${f.e.n}, ${g.r[0].length} sorties`:f.e.t;L.marker([f.e.y,f.e.x],{zIndexOffset:g.o?1500:now?500:0,title:nom,alt:nom,icon:L.divIcon({className:'',iconSize:[36,36],iconAnchor:n>1?[18,18]:[18,40],html:`<div class="ep${now?' n':''}${n>1?' g':''}${g.o?' o':''}"><span>${n>1?n:ico(f.e.c,18)}</span></div>`})}).on('click',()=>{
     if(choix)return depart(f.e.y,f.e.x);if(n===1)return g.r[0].length>1?ouvreLieu(g.r[0]):ouvre(f.e.i);
     const b=L.latLngBounds(g.r.map(r=>[r[0].e.y,r[0].e.x]));if(map.getZoom()>=17.5||b.getNorthEast().distanceTo(b.getSouthWest())<25){ferme(true);groupe=new Set(g.r.flat().map(r=>r.e.i));$('app').className=innerWidth<760?'liste':'';taille();liste();$('panneau').scrollTop=0}else{libre();map.fitBounds(b,{padding:[50,50],maxZoom:18})}}).addTo(pins)}}
 const seul=f=>{auto=true;try{f()}finally{auto=false}}; // mouvement fait par la page, pas par la personne
+// Les épingles changent au lâcher, pas pendant : retirer celle qui est sous le doigt couperait le geste
 function libre(){retourVue=null;if(zone)return;zone=map.getBounds();cercle.remove();boutons()}
 function quitte(){zone=retourVue=null}
-map.on('movestart',()=>{if(!auto)libre()}).on('moveend',()=>{if(auto||!zone||!$('map').offsetHeight)return;zone=map.getBounds();groupe=null;max=40;maj();if(!sel)$('panneau').scrollTop=0});
+map.on('movestart',()=>{if(!auto)libre()}).on('dragend',()=>zone&&epingles()).on('moveend',()=>{if(auto||!zone||!$('map').offsetHeight)return;zone=map.getBounds();groupe=null;max=40;maj();if(!sel)$('panneau').scrollTop=0});
 function cadre(){moi.setLatLng([ici.y,ici.x]);cercle.setLatLng([ici.y,ici.x]);if(!$('map').offsetHeight)return; // carte masquée derrière la liste : recadrée à son retour
   seul(()=>{map.stop();map.invalidateSize({pan:false});if(zone){if(retourVue)map.setView(...retourVue,{animate:false});retourVue=null;zone=map.getBounds();return}const r=F.d;if(F.d<TOUT){cercle.setRadius(r).addTo(map);map.fitBounds(L.latLng(ici.y,ici.x).toBounds(r*1.7),{animate:false})}else{cercle.remove();map.fitBounds(V.cadre,{animate:false})}})}
 function depart(y,x,n,temp){avis('');if(!n){n='Point choisi sur la carte';let d=1e9;if(G)for(const r of G.rues){const e=Math.hypot(r[2]-y,(r[1]-x)*.66);if(e<d){d=e;if(e<.0025)n=r[0]}}}
