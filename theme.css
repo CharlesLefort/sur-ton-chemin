@@ -5,7 +5,7 @@
   --orange:#ff4326;--jaune:#ffd21f;--rose:#ffc9dc;--bleu:#2446ff;--noir:#111;--blanc:#fff;
   --filet:4px solid var(--noir);
   /* fond de carte */
-  --land:var(--rose);--out:#ff9fc0;--road:#fff;--main:#fff;--water:var(--bleu);--park:var(--jaune);--blue:var(--noir)}
+  --land:#ffe9ef;--out:#ffd3df;--road:#fff;--main:#fff;--water:#8fb0ff;--park:#bfe39a;--blue:var(--noir)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--blanc);color:var(--noir);font-family:Archivo,"Arial Narrow",Arial,sans-serif}
 .gros,h1,h2,h3{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.015em;word-spacing:.07em;line-height:.94;margin:0}
