@@ -99,8 +99,8 @@ function pose(){
     if(pris.some(o=>b[0]<o[2]+12&&b[2]>o[0]-12&&b[1]<o[3]+12&&b[3]>o[1]-12))continue;
     pris.push(b);n++;vus.add(e.c);
     T.insertAdjacentHTML('beforeend',`<a style="left:${px*100}%;top:${py*100}%" href="bruxelles.html#de=${CENTRE.y},${CENTRE.x},${encodeURIComponent(NOM)}&e=${encodeURIComponent(e.i)}"><span class="ic">${ico(e.c,30)}</span><span><b class="gros">${esc(e.t)}</b><small>${esc(s.s)} · ${dist(m)}</small></span></a>`)}}
-Promise.all(C.fichiers.map(f=>lis(C.donnees+f))).then(([a,b])=>{
-  const R=[...b,...a].map(e=>({e,s:etat(e,j),m:metres(e,CENTRE)})).filter(r=>r.s);
+Promise.all(C.fichiers.map(f=>lis(C.donnees+f))).then(([a,...b])=>{
+  const R=[...b.flat(),...a].map(e=>({e,s:etat(e,j),m:metres(e,CENTRE)})).filter(r=>r.s);
   if(R.length){const n={};for(const r of R)n[r.e.c]=(n[r.e.c]||0)+1;cats(n);const o=R.filter(r=>!r.s.g).length;
     $('tj').textContent=`${R.length} sorties à Bruxelles d'ici ce soir`;$('sj').textContent=(o?`Dont ${o} ouvertes en ce moment. `:'')+"Choisis une envie, la carte s'ouvre dessus."}
   proches=R.filter(r=>r.m<=2000&&r.s.o!==0||!r.s.g&&r.m<=2000).sort((p,q)=>p.s.g-q.s.g||p.m-q.m);pose();
