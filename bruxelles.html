@@ -154,12 +154,12 @@ function ouvreLieu(g){entre();const{e,s,m}=g[0];sel={e,s,m,lieu:g};
   montre(e)}
 function ouvre(i){const e=E.find(e=>e.i===i),s=etat(e,jour);if(!s)return;const lieu=entre();sel={e,s,m:loin(e),lieu:lieu?.some(r=>r.e===e)?lieu:null};
   const D=Object.values(e.h).flat().sort().filter(d=>d>jour),q=e.u?(/^https?:/.test(e.u)?e.u:V.fiche+encodeURIComponent(e.u)):V.autre,t=paris().j;
-  $('fiche').innerHTML=`<button class="ret" id="retour">‹ ${sel.lieu?esc(e.n):'Retour à la liste'}</button><h1>${esc(e.t)}</h1><p>${esc(e.l)}</p><div class="act">${aller(e)}<a class="bt s" target="_blank" rel="noopener" href="${esc(q)}">${e.u?'Voir la fiche officielle':'Voir la source'}</a></div>
+  $('fiche').innerHTML=`<button class="ret" id="retour">‹ ${sel.lieu?esc(e.n):'Retour à la liste'}</button><h1>${esc(e.t)}</h1><p>${esc(e.l)}</p><div class="act">${aller(e)}<a class="bt s" target="_blank" rel="noopener" href="${esc(q)}">${e.u&&!e.s?'Voir la fiche officielle':'Voir la source'}</a></div>
   <dl><div><dt>Quand</dt><dd class="${s.g?'':'n'}">${jour===t?"Aujourd'hui":esc(long(jour)[0].toUpperCase()+long(jour).slice(1))}, ${esc(s.h[0].toLowerCase()+s.h.slice(1))}</dd></div>
   ${D.length?`<div><dt>Ensuite</dt><dd>${D.length>5?`${D.length} autres dates jusqu'au ${dit(D.at(-1),{day:'numeric',month:'long'})}${D.at(-1)>=plus(FIN,-1)?' au moins':''}`:D.map(d=>dit(d,{weekday:'short',day:'numeric',month:'short'})).map(esc).join(', ')}</dd></div>`:''}
   <div><dt>Où</dt><dd>${esc(e.n)}<br><span style="font-weight:400">${esc(e.a)}</span></dd></div><div><dt>Distance</dt><dd>${dist(sel.m)} en ligne droite</dd></div>
   <div><dt>Prix</dt><dd>${prix(e)}${e.d?`<br><span style="font-weight:400">${esc(e.d)}</span>`:''}</dd></div>${langue(e)?`<div><dt>Langue</dt><dd>${langue(e).slice(3)}</dd></div>`:''}${e.r>=0?`<div><dt>Réserver</dt><dd>${['Pas nécessaire','Conseillé','Obligatoire'][e.r]}</dd></div>`:''}</dl>
-  <p class="src">Source : ${/^[bm]/.test(e.i)?V.creditAutre:V.credit}. Relevé le 26 décembre 2026.</p>`;
+  <p class="src">Source : ${e.s?esc(e.s):/^[bm]/.test(e.i)?V.creditAutre:V.credit}. Relevé le 26 décembre 2026.</p>`;
   sel.une=true;montre(e)}
 function ferme(muet){if(!sel)return;sel=null;$('vue').hidden=false;$('fiche').hidden=true;$('app').className=avant;taille();const bouge=zone&&!retourVue;if(!muet)cadre();maj();$('panneau').scrollTop=bouge?0:haut}
 function taille(){$('taille').textContent=$('app').classList.contains('liste')?'Carte':'Liste';$('taille').hidden=$('app').classList.contains('fiche')}
@@ -196,7 +196,7 @@ const Q=new URLSearchParams(location.hash.slice(1));
 boutons();cadre();{const b=$('jours').querySelector('[aria-pressed=true]');if(b)$('jours').scrollLeft=b.offsetLeft-$('jours').offsetLeft-12}
 if(paris().j>FIN)avis("Les sorties affichées s'arrêtent au 31 janvier 2027. Les prochaines arrivent bientôt.");
 if(Q.has('moi'))localise();
-Promise.all([...V.fichiers.map(f=>lis(V.donnees+f))]).then(([a,b])=>{E=[...b,...a];maj();if(Q.get('e'))ouvre(Q.get('e'))}).catch(()=>{$('titre').textContent="Les sorties n'ont pas pu être chargées. Recharge la page."});
+Promise.all([...V.fichiers.map(f=>lis(V.donnees+f))]).then(([a,...b])=>{E=[...b.flat(),...a];maj();if(Q.get('e'))ouvre(Q.get('e'))}).catch(()=>{$('titre').textContent="Les sorties n'ont pas pu être chargées. Recharge la page."});
 lis(V.donnees+'carte.json').then(C=>{dessine(C);lieux=[...C.quartiers.map(q=>[q[0],q[2],q[1]]),...C.rues.map(r=>[r[0],r[2],r[1]])].map(l=>[...l,plat(l[0])])}).catch(()=>{});
 // L'heure avance : on rafraîchit la liste chaque minute, sauf pendant la lecture d'une fiche
 let vu=paris().j;setInterval(()=>{if(sel||groupe||choix)return;const j=paris().j;if(j!==vu){if(jour===vu)jour=j;vu=j;boutons()}const s=$('panneau').scrollTop;maj();$('panneau').scrollTop=s},60000);
