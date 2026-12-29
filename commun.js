@@ -20,3 +20,6 @@ const prix=e=>['Gratuit','Payant','Gratuit sous condition'][e.p]||'Prix non indi
 let KX=73200; // mètres par degré de longitude, à la latitude de la ville
 const metres=(e,d)=>Math.hypot((e.y-d.y)*111320,(e.x-d.x)*KX);
 const TOUT=1e6; // rayon « Tout Paris »
+// Sorties ajoutées par les utilisateurs et relues (base/propositions.sql). Une panne de la base ne bloque jamais la page.
+const versSortie=p=>({i:'aj-'+p.id,t:p.titre,l:p.description,c:CAT[p.categorie]?p.categorie:'autre',y:p.lat,x:p.lon,n:p.lieu,a:p.adresse,p:p.prix,d:'',r:-1,k:0,h:{[p.debut?p.debut.slice(0,5)+(p.fin?'-'+p.fin.slice(0,5):''):'']:p.jours.map(j=>j.slice(2).replace(/-/g,''))},u:p.lien});
+const lisAjouts=C=>C.ajouts?fetch(C.ajouts.url+'/rest/v1/propositions?select=id,titre,description,categorie,lieu,adresse,lat,lon,jours,debut,fin,prix,lien&ville=eq.'+C.id,{headers:{apikey:C.ajouts.cle},signal:AbortSignal.timeout?.(6000)}).then(r=>r.ok?r.json():[]).then(L=>L.map(versSortie)).catch(()=>[]):Promise.resolve([]);
