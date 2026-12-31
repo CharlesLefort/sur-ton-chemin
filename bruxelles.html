@@ -56,7 +56,7 @@ dialog{border:0;padding:0;width:min(520px,100%);max-width:100%;height:100%;max-h
 <div id="vue"><h1 id="titre">Chargement de la carte de Bruxelles…</h1>
 <div id="dist" role="group" aria-label="Distance"></div><div class="scroll" id="filtres" role="group" aria-label="Filtres"></div>
 <div id="liste"></div>
-<p class="src">Version d'essai. Données relevées le 30 décembre 2026, jusqu'au 4 février 2027 : vérifie toujours la fiche avant de partir. Les distances sont en ligne droite. <br>Sorties : <a href="https://www.visit.brussels/fr/visiteurs/agenda">agenda.brussels, visit.brussels</a>. Marchés : Ville de Bruxelles (<a href="https://opendata.brussels.be/explore/dataset/marches-plein-air-vbx/">CC0</a>) et Région (<a href="https://opendata.brussels.be/explore/dataset/marches-alimentaires-region-bruxelloise/">CC BY 4.0</a>) ; les horaires peuvent changer les jours fériés. Carte : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture Maps Foundation, ODbL.</p></div>
+<p class="src">Version d'essai. Données relevées le 31 décembre 2026, jusqu'au 5 février 2027 : vérifie toujours la fiche avant de partir. Les distances sont en ligne droite. <br>Sorties : <a href="https://www.visit.brussels/fr/visiteurs/agenda">agenda.brussels, visit.brussels</a>. Marchés : Ville de Bruxelles (<a href="https://opendata.brussels.be/explore/dataset/marches-plein-air-vbx/">CC0</a>) et Région (<a href="https://opendata.brussels.be/explore/dataset/marches-alimentaires-region-bruxelloise/">CC BY 4.0</a>) ; les horaires peuvent changer les jours fériés. Carte : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture Maps Foundation, ODbL.</p></div>
 <div id="fiche" hidden></div></main><button id="taille" class="gros">Liste</button></div>
 <dialog id="lieu"><div><header><h2>D'où pars-tu ?</h2><button class="ret" id="ferme">Fermer</button></header><input id="q" type="search" autocomplete="off" placeholder="Une rue, une place, un quartier" aria-label="Rue, place ou quartier"><div id="res"></div></div></dialog>
 <script src="leaflet.js"></script>
@@ -65,7 +65,7 @@ dialog{border:0;padding:0;width:min(520px,100%);max-width:100%;height:100%;max-h
 {
 const V={"nom":"Bruxelles","tout":"Tout Bruxelles","dans":"dans Bruxelles","donnees":"donnees/bruxelles/","memoire":"ici-bruxelles","langue":true,"centre":["Grand-Place",50.8467,4.3525],"quartiers":[["Marolles",1],["Sablon",2],["Sainte-Catherine",3],["Saint-Gilles",4],["Flagey",5],["Châtelain",6]],"exemple":"Place du Jeu de Balle","base":[4.2,50.7],"kx":70290,"zone":[50.76,50.92,4.24,4.49],"limites":[[50.75,4.21],[50.93,4.52]],"cadre":[[50.8,4.3],[50.89,4.42]],"fichiers":["evenements-agenda-brussels.json","marches.json"],"fiche":"","autre":"https://opendata.brussels.be/explore/dataset/marches-plein-air-vbx/","credit":"agenda.brussels, visit.brussels","creditAutre":"marchés, données ouvertes de la Ville et de la Région de Bruxelles","departs":[["Grand-Place",50.8467,4.3525],["Place du Jeu de Balle, Marolles",50.8372,4.3455],["Sablon",50.8411,4.3545],["Sainte-Catherine",50.8505,4.3476],["Parvis de Saint-Gilles",50.8302,4.3453],["Place Flagey",50.8276,4.3722],["Place du Châtelain",50.8243,4.3605],["Place Jourdan",50.8372,4.3813],["Gare du Midi",50.8357,4.3363],["Gare du Nord",50.8604,4.3606]],"id":"bruxelles","ajouts":{"url":"https://qihlkozsthlojjapunvl.supabase.co","cle":"sb_publishable_g0qRatEejLXgg9oUJzNJbA_wISkiJxS"},"voisines":[{"page":"carte.html","zone":[48.8,48.92,2.21,2.48]}]};KX=V.kx;
 const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('adm-'+k));localStorage.setItem('adm-'+k,JSON.stringify(v))}catch{return null}};
-const FIN='270204',DEBUT='261230';let E=[],G=null,jour,sel=null,groupe=null,choix=false;
+const FIN='270205',DEBUT='261231';let E=[],G=null,jour,sel=null,groupe=null,choix=false;
 let ici=mem(V.memoire)||{n:V.departs[0][0],y:V.departs[0][1],x:V.departs[0][2]};
 const F={d:2000,c:new Set(),free:false,kid:false,nores:false};
 const loin=e=>metres(e,ici);
@@ -159,7 +159,7 @@ function ouvre(i){const e=E.find(e=>e.i===i),s=etat(e,jour);if(!s)return;const l
   ${D.length?`<div><dt>Ensuite</dt><dd>${D.length>5?`${D.length} autres dates jusqu'au ${dit(D.at(-1),{day:'numeric',month:'long'})}${D.at(-1)>=plus(FIN,-1)?' au moins':''}`:D.map(d=>dit(d,{weekday:'short',day:'numeric',month:'short'})).map(esc).join(', ')}</dd></div>`:''}
   <div><dt>Où</dt><dd>${esc(e.n)}<br><span style="font-weight:400">${esc(e.a)}</span></dd></div><div><dt>Distance</dt><dd>${dist(sel.m)} en ligne droite</dd></div>
   <div><dt>Prix</dt><dd>${prix(e)}${e.d?`<br><span style="font-weight:400">${esc(e.d)}</span>`:''}</dd></div>${langue(e)?`<div><dt>Langue</dt><dd>${langue(e).slice(3)}</dd></div>`:''}${e.r>=0?`<div><dt>Réserver</dt><dd>${['Pas nécessaire','Conseillé','Obligatoire'][e.r]}</dd></div>`:''}</dl>
-  <p class="src">${ajoutee?"Sortie ajoutée par un utilisateur et relue. Vérifie avant de partir.":`Source : ${e.s?esc(e.s):/^[bm]/.test(e.i)?V.creditAutre:V.credit}. Relevé le 30 décembre 2026.`}</p>`;
+  <p class="src">${ajoutee?"Sortie ajoutée par un utilisateur et relue. Vérifie avant de partir.":`Source : ${e.s?esc(e.s):/^[bm]/.test(e.i)?V.creditAutre:V.credit}. Relevé le 31 décembre 2026.`}</p>`;
   sel.une=true;montre(e)}
 function ferme(muet){if(!sel)return;sel=null;$('vue').hidden=false;$('fiche').hidden=true;$('app').className=avant;taille();const bouge=zone&&!retourVue;if(!muet)cadre();maj();$('panneau').scrollTop=bouge?0:haut}
 function taille(){$('taille').textContent=$('app').classList.contains('liste')?'Carte':'Liste';$('taille').hidden=$('app').classList.contains('fiche')}
@@ -194,7 +194,7 @@ const Q=new URLSearchParams(location.hash.slice(1));
  if(CAT[Q.get('c')])F.c.add(Q.get('c'));if(Q.get('d')==='tout')F.d=TOUT;
  const j=Q.get('j');if(/^\d{6}$/.test(j||'')&&j>=paris().j&&j<=FIN)jour=j}
 boutons();cadre();{const b=$('jours').querySelector('[aria-pressed=true]');if(b)$('jours').scrollLeft=b.offsetLeft-$('jours').offsetLeft-12}
-if(paris().j>FIN)avis("Les sorties affichées s'arrêtent au 4 février 2027. Les prochaines arrivent bientôt.");
+if(paris().j>FIN)avis("Les sorties affichées s'arrêtent au 5 février 2027. Les prochaines arrivent bientôt.");
 if(Q.has('moi'))localise();
 Promise.all([...V.fichiers.map(f=>lis(V.donnees+f))]).then(([a,...b])=>{E=[...b.flat(),...a];maj();const e=Q.get('e'),connue=E.some(o=>o.i===e);if(connue)ouvre(e);lisAjouts(V).then(u=>{if(!u.length)return;E=[...u,...E];if(!sel)maj();if(e&&!connue&&u.some(o=>o.i===e))ouvre(e)})}).catch(()=>{$('titre').textContent="Les sorties n'ont pas pu être chargées. Recharge la page."});
 lis(V.donnees+'carte.json').then(C=>{dessine(C);lieux=[...C.quartiers.map(q=>[q[0],q[2],q[1]]),...C.rues.map(r=>[r[0],r[2],r[1]])].map(l=>[...l,plat(l[0])])}).catch(()=>{});
